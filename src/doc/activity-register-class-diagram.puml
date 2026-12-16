@@ -1,0 +1,135 @@
+@startuml
+
+skinparam classAttributeIconSize 0
+
+package "edu.ntnu.iir.bidata" {
+  class Main {
+    {static} +main(args : String[]) : void
+  }
+}
+
+package "edu.ntnu.iir.bidata.entity" {
+  class Person {
+    {static} -nextId : long
+    -id : long
+    -name : String
+    --
+    +Person(name : String)
+    +getId() : long
+    +getName() : String
+    +equals(object : Object) : boolean
+    +hashCode() : int
+    +toString() : String
+  }
+
+  class Group {
+    -name : String
+    -members : Set<Person>
+    --
+    +Group(name : String)
+    +getName() : String
+    +addMember(person : Person) : boolean
+    +removeMember(person : Person) : boolean
+    +hasMember(person : Person) : boolean
+    +getMembersSortedByName() : List<Person>
+    +getNumberOfMembers() : int
+    +toString() : String
+  }
+
+  class Activity {
+    -registeredBy : Person
+    -title : String
+    -description : String
+    -registrationTime : LocalDateTime
+    -sharedWithPeople : Set<Person>
+    -sharedWithGroups : Set<Group>
+    --
+    +Activity(registeredBy : Person, title : String, description : String, registrationTime : LocalDateTime)
+    +Activity(registeredBy : String, title : String, description : String, registrationTime : LocalDateTime)
+    +setRegisteredBy(registeredBy : Person) : void
+    +setRegisteredBy(registeredBy : String) : void
+    +getRegisteredByPerson() : Person
+    +getRegisteredBy() : String
+    +getTitle() : String
+    +setTitle(title : String) : void
+    +getDescription() : String
+    +setDescription(description : String) : void
+    +getRegistrationTime() : LocalDateTime
+    +setRegistrationTime(registrationTime : LocalDateTime) : void
+    +shareWithPerson(person : Person) : boolean
+    +stopSharingWithPerson(person : Person) : boolean
+    +shareWithGroup(group : Group) : boolean
+    +stopSharingWithGroup(group : Group) : boolean
+    +isPrivate() : boolean
+    +isShared() : boolean
+    +canBeViewedBy(person : Person) : boolean
+    +getSharedPeopleSortedByName() : List<Person>
+    +getSharedGroupsSortedByName() : List<Group>
+    +getSharingStatus() : String
+  }
+}
+
+package "edu.ntnu.iir.bidata.logic" {
+  class ActivityRegister {
+    -activities : List<Activity>
+    --
+    +ActivityRegister()
+    +addActivity(activity : Activity) : void
+    +removeActivity(activity : Activity) : boolean
+    +findActivitiesByDate(date : LocalDate) : List<Activity>
+    +getActivitiesSortedByTime() : List<Activity>
+    +getNumberOfActivities() : int
+    +findActivitiesAccessibleTo(person : Person) : List<Activity>
+  }
+
+  class PersonRegister {
+    -people : Map<Long, Person>
+    --
+    +PersonRegister()
+    +addPerson(person : Person) : boolean
+    +findPersonByName(name : String) : Optional<Person>
+    +findPeopleByName(name : String) : List<Person>
+    +removePerson(person : Person) : boolean
+    +getPeopleSortedByName() : List<Person>
+    +getNumberOfPeople() : int
+  }
+}
+
+package "edu.ntnu.iir.bidata.ui" {
+  class UserInterface {
+    -activityRegister : ActivityRegister
+    -personRegister : PersonRegister
+    -groups : List<Group>
+    -inputReader : ConsoleInputReader
+    -running : boolean
+    --
+    +UserInterface()
+    +init() : void
+    +start() : void
+  }
+
+  class ConsoleInputReader {
+    -scanner : Scanner
+    --
+    +ConsoleInputReader(scanner : Scanner)
+    +readNonBlankText(prompt : String) : String
+    +readIntegerInRange(prompt : String, minimum : int, maximum : int) : int
+    +readDate(prompt : String) : LocalDate
+    +readTime(prompt : String) : LocalTime
+    +readDateTime() : LocalDateTime
+  }
+}
+
+Activity "0..*" --> "1" Person : registeredBy
+Activity "1" --> "0..*" Person : sharedWithPeople
+Activity "1" --> "0..*" Group : sharedWithGroups
+Group "0..*" o-- "0..*" Person : members
+ActivityRegister "1" o-- "0..*" Activity : activities
+PersonRegister "1" o-- "0..*" Person : people
+UserInterface --> ActivityRegister
+UserInterface --> PersonRegister
+UserInterface --> ConsoleInputReader
+UserInterface "1" o-- "0..*" Group : groups
+Main ..> UserInterface : starts
+
+@enduml
